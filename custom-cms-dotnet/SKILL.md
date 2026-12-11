@@ -62,10 +62,10 @@ Decision rule: build custom only when **at least two** are true — Microsoft id
 | Jobs | `BackgroundService` + `Channel<T>`, Hangfire/Quartz | Durable jobs for email, thumbnails, exports, webhooks |
 | Images | SkiaSharp (MIT) or Magick.NET | ImageSharp has a commercial license threshold; System.Drawing is Windows-only |
 | Observability | Serilog 4 + OpenTelemetry .NET | JSON logs, OTLP traces/metrics, request IDs |
-| Host | Kestrel behind Nginx/Caddy, IIS, Docker, Azure | TLS at the proxy; app enforces headers and limits |
+| Host | Kestrel behind Nginx/Caddy, IIS, Docker, Azure | TLS at the proxy; app enforces headers/limits; Azure App Service/Container Apps + Key Vault |
 
 ```bash
-dotnet new webapp -n Acme.Cms.Web -f net10.0
+dotnet new webapp -n Acme.Cms.Web -o src/Acme.Cms.Web -f net10.0
 dotnet new sln -n Acme.Cms && dotnet sln add src/Acme.Cms.Web
 dotnet add src/Acme.Cms.Web package Microsoft.EntityFrameworkCore.Design --version 10.0.*
 dotnet add src/Acme.Cms.Web package Npgsql.EntityFrameworkCore.PostgreSQL --version 10.0.* && dotnet add src/Acme.Cms.Web package Microsoft.AspNetCore.Identity.EntityFrameworkCore --version 10.0.*
@@ -145,7 +145,7 @@ public abstract record Block;
 public sealed record ParagraphBlock(string Text) : Block;
 public sealed record ImageBlock(Guid MediaId, string Alt) : Block;
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
-public sealed record PostInput(string Title, string Slug, PostStatus Status, IReadOnlyList<Block> Blocks);
+public sealed record PostInput([property: Required, MaxLength(180)] string Title, [property: Required, MaxLength(180)] string Slug, PostStatus Status, string Body, IReadOnlyList<Block>? Blocks = null);
 ```
 
 With Orchard Core, define Content Types, Parts, and Fields in the admin or a migration (`ContentDefinitionManager.AlterTypeDefinition`), and ship recipes for repeatable setup. Use its built-in versioning, `AutoroutePart`, `BodyPart`, localization, and workflows instead of reimplementing them. With Umbraco, model Document Types/compositions, use ModelsBuilder for strongly typed views, Block List/Grid for composition, and the Content Delivery API for headless clients. Do not fork either admin.
@@ -155,7 +155,7 @@ With Orchard Core, define Content Types, Parts, and Fields in the admin or a mig
 - ASP.NET Core Identity cookie auth for the admin: invite-only, no public registration, confirmed email.
 - Password length 12+ (no forced composition), lockout 5/15 min, no user enumeration; a breached-password check where available.
 - 2FA TOTP + recovery codes, enforced for every admin (not merely available). Add an `amr=mfa` claim via a custom claims factory, or gate the admin until enrollment completes.
-- Session/cookie `__Host-admin`, Secure, HttpOnly, SameSite=Lax, Path=/, 8 h, no sliding; rotate the security stamp on password/role change and validate it every 5 min.
+- Session/cookie `__Host-admin`, Secure, HttpOnly, SameSite=Lax, Path=/, 8 h, no sliding (plain name on local HTTP); rotate the security stamp on password/role change every 5 min.
 - Data Protection keys persist outside the container and are shared by all replicas, protected at rest; otherwise cookies/antiforgery break on deploy or scale-out.
 - Authorization: policies for coarse access, resource handlers for ownership/tenant, and a service re-check before writes. API tokens are scoped bearer tokens; no admin scope on integrations.
 - Antiforgery: Razor Pages automatic, MVC global `[AutoValidateAntiforgeryToken]`, Minimal APIs explicit. Audit sign-in, 2FA, roles, publish, delete, export, impersonation, and settings changes (append-only).
@@ -250,8 +250,8 @@ For JSON clients, expose a `GET /api/admin/csrf` that calls `IAntiforgery.GetAnd
 
 | Threat | .NET-specific control |
 |---|---|
-| IDOR / tenants | Resource handler or service check on every by-ID route; tenant-scoped query; 404 across tenants; claims-only tenant; tenant-prefixed caches/jobs |
-| Over-posting | DTOs + `[JsonUnmappedMemberHandling(Disallow)]`; `[BindNever]` on sensitive fields; never bind entities; System.Text.Json only |
+| IDOR / BOLA / tenants | Resource handler or service check on every by-ID route; tenant-scoped query; 404 across tenants; claims-only tenant; tenant-prefixed caches/jobs |
+| Over-posting / mass assignment | DTOs + `[JsonUnmappedMemberHandling(Disallow)]`; `[BindNever]` on sensitive fields; never bind entities; System.Text.Json only |
 | XSS/uploads | Razor encoding; `Html.Raw`/`MarkupString` only after sanitizing; size limit, decode/re-encode, pixel cap, no SVG, private storage, random key, `nosniff` |
 | SSRF | Host allowlist, block private/link-local/metadata IPs, no auto-redirect, timeout; don't fetch arbitrary URLs |
 | CSRF | Antiforgery tokens, `SameSite=Lax`, Origin check; Minimal APIs explicit; login CSRF too |
@@ -260,7 +260,7 @@ For JSON clients, expose a `GET /api/admin/csrf` that calls `IAntiforgery.GetAnd
 | NuGet supply chain | Central versions, lock file, `--vulnerable`, package source mapping, signed/verified feeds |
 | SQL injection | EF LINQ or parameterized `FromSqlInterpolated`; never `FromSqlRaw($"...")`; sort allowlist |
 
-- **Uploads/rich text:** `IFormFile` length is client-declared and can lie; enforce at Kestrel/proxy and after reading. `ImageSharp` is good but check the Six Labors Split License; SkiaSharp (MIT) avoids the surprise, and `System.Drawing.Common` is Windows-only. Sanitize editor HTML with `Ganss.Xss`/HtmlSanitizer, force `rel="noopener noreferrer"`, block `javascript:`/`data:`, and test `<img onerror>`/`<script>`.
+- **Uploads/rich text:** `IFormFile` length is client-declared and can lie; enforce at Kestrel/proxy and after reading. `ImageSharp` is good but check the Six Labors Split License; SkiaSharp (MIT) avoids the surprise, and `System.Drawing.Common` is Windows-only. Sanitize editor HTML with `Ganss.Xss`/HtmlSanitizer, force `rel="noopener noreferrer"`, block `javascript:`/`data:`, wrap decode in try/catch, and test `<img onerror>`/`<script>`.
 - **SSRF:** block `10/8`, `172.16/12`, `192.168/16`, `127/8`, `169.254/16`, `::1`, `fc00::/7` after DNS resolution; use `SocketsHttpHandler.ConnectCallback` to pin the validated IP, disable redirects, 5 s timeout.
 - **Data Protection/admin:** ephemeral keys log users out and break antiforgery after every deploy — persist and share them. Admin on a separate hostname, 2FA enforced, rate limit at the proxy **and** app, `noindex`, optional IP allowlist/VPN.
 
@@ -304,7 +304,7 @@ builder.Services.AddRateLimiter(o =>
 app.UseRateLimiter();
 ```
 
-Per-account login throttling comes from Identity lockout; per-IP limits require correct `ForwardedHeaders`, or every request shares the proxy IP.
+Per-account login throttling comes from Identity lockout; per-IP limits require correct `ForwardedHeaders`, or every request shares the proxy IP. Apply the `login` and `api` policies to their endpoints.
 
 ```csharp
 var query = db.Posts.AsNoTracking()
@@ -319,7 +319,7 @@ var rows = await query.OrderByDescending(p => p.PublishedAt).ThenByDescending(p 
 
 - EF Core: `AsNoTracking` for reads, project only needed columns, keyset pagination, `AddDbContextPool`, compiled queries for hot paths, `ExecuteUpdateAsync`/`ExecuteDeleteAsync` for bulk, `AsSplitQuery` only where needed, lazy loading off, `AutoInclude` off.
 - Index the exact predicates and ordering: `(TenantId, Locale, Status, PublishedAt DESC)`; add filtered indexes for soft-deleted rows; verify with `EXPLAIN (ANALYZE, BUFFERS)` on Postgres or actual execution plans on SQL Server.
-- Cache with `HybridCache` (memory + Redis), and output caching for anonymous public pages with tags evicted on publish. Vary by tenant/locale; never cache admin or `Set-Cookie` responses.
+- Cache with `HybridCache` (memory + Redis) and output caching (`CacheOutput`, `EvictByTagAsync`) for anonymous public pages, tags evicted on publish. Vary by tenant/locale; never cache admin or `Set-Cookie` responses.
 - Blazor Server: each circuit holds component state and a SignalR connection; memory and reconnection cost grow with users. Use streaming rendering, keep circuits small, and prefer WebAssembly or server-rendered pages for public traffic.
 - Async all the way: no `.Result`/`.Wait()`, pass `CancellationToken`, keep long work in `BackgroundService`/Hangfire, and use `Channel<T>` for in-process queues.
 - JSON: source-generated `JsonSerializerContext` for hot paths; response compression at the proxy. Budgets: cached public p95 < 200 ms, admin p95 < 500 ms, 10–20 queries per admin page; load test with k6/NBomber and watch thread-pool starvation and GC.
@@ -344,8 +344,7 @@ var rows = await query.OrderByDescending(p => p.PublishedAt).ThenByDescending(p 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY Directory.Packages.props *.sln ./
-COPY src/Acme.Cms.Web/*.csproj src/Acme.Cms.Web/
-COPY src/Acme.Cms.Infrastructure/*.csproj src/Acme.Cms.Infrastructure/
+COPY src/ src/
 RUN dotnet restore --locked-mode
 COPY . .
 RUN dotnet publish src/Acme.Cms.Web/Acme.Cms.Web.csproj -c Release -o /app --no-restore

@@ -51,8 +51,8 @@ Decision rule: build the Rust CMS only when **at least two** are true — measur
 | Templates | Askama 0.14 or Maud 0.27 | Compile-time templates, auto-escaping; HTMX for interactivity |
 | Full-stack UI | Leptos 0.8 (SSR + hydration) | Pick only if reactive admin is core; majors break |
 | Database | PostgreSQL 17/18 | `timestamptz`, JSONB, row-value keyset pagination, `pg_trgm` |
-| Data access | sqlx 0.8 (default), Diesel 2, SeaORM 1 | sqlx async + compile-time checked queries + offline cache |
-| Sessions | tower-sessions 0.14 + Postgres/Redis store | axum-login 0.17 if you need multiple auth backends |
+| Data access | sqlx 0.8 (default), Diesel 2, SeaORM 1 | sqlx async + checked queries + offline cache; Refinery for framework-agnostic migrations |
+| Sessions | tower-sessions (current) + Postgres/Redis store | axum-login (matching release) if you need multiple auth backends |
 | Passwords | argon2 0.5 (`Argon2id`, 19 MiB/t=2/p=1) | Rehash on login when parameters change |
 | CSRF | axum-csrf or a small synchronizer token | Constant-time compare with `subtle` |
 | HTML/media | ammonia 4, image 0.25, infer 0.19 | `image` needs explicit `webp/jpeg/png` features |
@@ -64,7 +64,8 @@ cargo new --bin cms && cd cms
 cargo add axum@0.8 tokio@1 --features tokio/rt-multi-thread,tokio/macros,tokio/signal
 cargo add sqlx@0.8 --features runtime-tokio-rustls,postgres,uuid,chrono,migrate
 cargo add tower-http@0.6 --features trace,compression-br,timeout,request-id,limit,set-header
-cargo add tower-sessions@0.14 tower-sessions-sqlx-store@0.2 argon2@0.5 askama@0.14 ammonia@4 image@0.25 infer@0.19 time@0.3
+cargo add tower-sessions tower-sessions-sqlx-store argon2@0.5 askama@0.14 ammonia@4 image@0.25 infer@0.19 time@0.3
+cargo add serde@1 uuid@1 subtle@2 tracing tracing-subscriber redis --features serde/derive,uuid/v7,uuid/serde,redis/tokio-comp
 cargo install sqlx-cli --no-default-features --features rustls,postgres
 cargo sqlx prepare --workspace     # writes .sqlx/ for offline CI
 cargo deny check && cargo audit
@@ -122,6 +123,7 @@ CREATE TABLE posts (
     published_at  timestamptz,
     deleted_at    timestamptz,
     created_at    timestamptz NOT NULL DEFAULT now(),
+    updated_at    timestamptz NOT NULL DEFAULT now(),
     UNIQUE (tenant_id, locale, slug)
 );
 CREATE INDEX posts_listing_idx
@@ -157,7 +159,7 @@ Validate the whole block list on write (count, depth, per-variant limits). Do no
 - Separate admin and public identities (separate table, or separate routes/hostname); invite-only admins, no public signup.
 - Password hashing: Argon2id, OWASP baseline 19 MiB/t=2/p=1; store the PHC string and rehash on login when parameters change.
 - Sessions: server-side store, ID rotated on login, idle/absolute timeouts (8 h/7 d), revoked on password/role change; cookie `__Host-cms_sid`, Secure, HttpOnly, SameSite=Lax, Path=/. `__Host-` needs HTTPS — plain name locally.
-- CSRF: synchronizer token in the session, `X-CSRF-Token` or hidden `_csrf`, constant-time compare, plus an Origin check on every unsafe method.
+- CSRF: synchronizer token in the session, `X-CSRF-Token` or hidden `_csrf`, constant-time compare (`self.token.as_bytes().ct_eq(sent.as_bytes())`), plus an Origin check on every unsafe method.
 - Authorization: `AdminUser` extractor for intent, a resource check in the service, and `tenant_id` in every by-ID query. Hiding UI is not control.
 - Mass assignment: separate create/update DTOs; never deserialize into a DB row; explicit `UPDATE` columns.
 - API tokens: store a SHA-256 hash, scope and expire them, never grant admin. Audit auth, role, publish, delete, export, impersonation, and settings changes.
@@ -182,8 +184,8 @@ pub async fn login(
     State(state): State<AppState>, session: Session, Form(form): Form<LoginForm>,
 ) -> Result<Redirect, AppError> {
     let row = sqlx::query_as::<_, LoginRow>(
-        "SELECT id, password_hash, tenant_id, role, is_active
-         FROM users WHERE lower(email) = lower($1)",
+        "SELECT id, password_hash, tenant_id, role, is_active FROM users
+         WHERE lower(email) = lower($1) AND role IN ('admin','editor')",
     )
     .bind(form.email.trim()).fetch_optional(&state.pool).await?;
 
@@ -193,7 +195,7 @@ pub async fn login(
     let ok = Argon2::default().verify_password(form.password.as_bytes(), &parsed).is_ok();
 
     let Some(user) = row.filter(|u| u.is_active && ok) else {
-        tracing::warn!(email = %form.email, "failed admin login");
+        tracing::warn!("failed admin login");
         return Err(AppError::InvalidCredentials);
     };
     session.cycle_id().await?; // fixation defence
@@ -212,7 +214,8 @@ impl FromRequestParts<AppState> for AdminUser {
         let session = Session::from_request_parts(parts, state).await?;
         let uid: Uuid = session.get("uid").await?.ok_or(AppError::Unauthorized)?;
         let user = sqlx::query_as::<_, CurrentUser>(
-            "SELECT id, tenant_id, role FROM users WHERE id = $1 AND is_active",
+            "SELECT id, tenant_id, role FROM users
+             WHERE id = $1 AND is_active AND role IN ('admin','editor')",
         )
         .bind(uid).fetch_optional(&state.pool).await?
         .ok_or(AppError::Unauthorized)?;
@@ -242,7 +245,7 @@ Add a two-tenant integration test for every write route: tenant B must receive 4
 | Threat | Rust-specific control |
 |---|---|
 | IDOR / BOLA | `WHERE id = $1 AND tenant_id = $2`; 404 across tenants; resource policy in the service |
-| Mass assignment | Input DTOs with `deny_unknown_fields`; no `FromRow` inputs; explicit `UPDATE` columns |
+| Mass assignment/over-posting | Input DTOs with `deny_unknown_fields`; no `FromRow` inputs; explicit `UPDATE` columns |
 | XSS in rich text | Askama/Maud auto-escape; `ammonia` allowlist on write; CSP; `|safe` only after sanitize |
 | Unsafe uploads | `infer` magic bytes; `image` decode/re-encode; pixel cap; no SVG; random key; private bucket |
 | SSRF | Host allowlist; block private/loopback/link-local/metadata IPs; no redirects; 5 s timeout |
@@ -272,7 +275,7 @@ pub async fn store_image(state: &AppState, tenant: Uuid, bytes: Vec<u8>) -> Resu
     let encoded = tokio::task::spawn_blocking(move || -> Result<Vec<u8>, AppError> {
         let img = image::load_from_memory(&bytes)?;
         if img.width() > 12_000 || img.height() > 12_000 {
-            return Err(AppError::UnsupportedMedia); // decompression-bomb guard
+            return Err(AppError::UnsupportedMedia); // dimension guard; set decoder Limits too
         }
         let mut out = std::io::Cursor::new(Vec::new());
         img.to_rgb8().write_to(&mut out, image::ImageFormat::WebP)?;
@@ -336,19 +339,20 @@ Use Postgres `pg_advisory_xact_lock` or a Redis counter for distributed limits; 
 
 ```dockerfile
 FROM rust:1.100-slim AS chef
-RUN cargo install cargo-chef --locked
+RUN apt-get update && apt-get install -y --no-install-recommends musl-tools \
+    && rustup target add x86_64-unknown-linux-musl && cargo install cargo-chef --locked
 WORKDIR /src
 COPY . .
 RUN cargo chef prepare --recipe-path recipe.json
 FROM chef AS build
 WORKDIR /src
 COPY --from=chef /src/recipe.json .
-RUN cargo chef cook --release --locked --recipe-path recipe.json
+RUN cargo chef cook --release --target x86_64-unknown-linux-musl --recipe-path recipe.json
 COPY . .
-RUN cargo build --release --locked --bin cms
+RUN cargo build --release --locked --target x86_64-unknown-linux-musl --bin cms
 
 FROM gcr.io/distroless/static-debian12:nonroot
-COPY --from=build /src/target/release/cms /usr/local/bin/cms
+COPY --from=build /src/target/x86_64-unknown-linux-musl/release/cms /usr/local/bin/cms
 USER nonroot:nonroot
 EXPOSE 8080
 ENTRYPOINT ["/usr/local/bin/cms"]
@@ -410,7 +414,6 @@ Rule: if more than half the work is CRUD/admin, buy the admin and keep Rust for 
 - One forgotten `tenant_id` in a query or cache key; a cross-tenant leak.
 - CSRF only on HTML forms; JSON/HTMX endpoints remain vulnerable.
 - Rich text rendered with `|safe` without `ammonia`; stored XSS from a phished editor.
-- Uploads validated by extension, SVG accepted, image bombs decoded on the async runtime.
 - `sqlx::query!` builds locally but fails in CI because `.sqlx/` was not committed.
 - Migrations run on every replica boot with no advisory lock; staging/production drift.
 - Assuming memory safety equals application security. IDOR/SSRF/XSS are logic bugs.
@@ -438,12 +441,10 @@ Rule: if more than half the work is CRUD/admin, buy the admin and keep Rust for 
 ## References
 
 - Rust book: https://doc.rust-lang.org/book/ · Axum: https://docs.rs/axum/latest/axum/
-- tower-sessions: https://docs.rs/tower-sessions/latest/tower_sessions/
-- sqlx: https://docs.rs/sqlx/latest/sqlx/ and https://github.com/launchbadge/sqlx
+- tower-sessions: https://docs.rs/tower-sessions/latest/tower_sessions/ · sqlx: https://docs.rs/sqlx/latest/sqlx/
 - Askama: https://docs.rs/askama/latest/askama/ · Maud: https://docs.rs/maud/latest/maud/
 - ammonia (HTML sanitizer): https://docs.rs/ammonia/latest/ammonia/
 - ICU4X calendar: https://docs.rs/icu_calendar/latest/icu_calendar/
 - OWASP Top 10: https://owasp.org/www-project-top-ten/ · ASVS: https://owasp.org/www-project-application-security-verification-standard/
-- OWASP File Upload Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html
-- OWASP SSRF Prevention Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html
+- OWASP File Upload: https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html · SSRF: https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html
 - Vazirmatn: https://github.com/rastikerdar/vazirmatn · RastChin: https://www.rtl-theme.com/category/script/ · Zhaket: https://www.zhaket.com/web/category/script
