@@ -138,6 +138,7 @@ theme-slug/
 Rules:
 - `functions.php` only requires files and boots the theme. No 2,000-line god file.
 - Prefix everything with a 4+ letter unique prefix. Namespace PHP classes (`Vendor\Theme\...`).
+- **Post type names must stay ≤ 20 characters** (WordPress 6.8+ rejects longer names in `register_post_type()` with `_doing_it_wrong`, failing silently in production). With long brand prefixes use a shortened CPT prefix (e.g. `amoozeshbaz_` for functions/meta but `amooz_` for CPT slugs); taxonomies ≤ 32 chars. Assert lengths in any scripted rename.
 - One class per file, PSR-4 autoload for `inc/` if the theme is large.
 - Template parts are dumb: receive data via `get_template_part()` args or `$args`, no queries inside.
 - Keep companion-plugin features out of the theme folder.
@@ -153,7 +154,13 @@ Use a local environment, not a live site:
 # Option A: wp-env (Docker)
 npx @wordpress/env start
 
-# Option B: LocalWP / Laragon / Valet + a clean WP install
+# Option B: plain docker compose (when wp-env hangs or you need control)
+# wordpress:latest + mysql:8.4 + wordpress:cli (entrypoint: sleep infinity),
+# theme/plugin bind-mounted into wp-content; pick a free high port (local
+# proxies often squat low ones). Run wp-cli as www-data
+# (`docker compose exec -u www-data cli wp ...`) and chown as root when needed.
+
+# Option C: LocalWP / Laragon / Valet + a clean WP install
 
 # Dev tooling
 composer require --dev wp-coding-standards/wpcs \
@@ -567,6 +574,8 @@ Rules:
 - Do not require Elementor Pro. Test with free Elementor and with Pro.
 - Keep widget CSS scoped; Elementor's editor is fragile.
 - Add editor preview styles if the widget looks broken in the panel.
+- **Coverage rule for marketplace themes:** every page section the theme ships (hero, listings, curriculum, teachers, webinars, FAQ, testimonials, pricing, stats, player, CTA, contact…) must exist as its own widget with a Content tab AND a Style tab (colors/typography via `selectors`), so buyers can rebuild any page natively in Elementor. Ship a widget-coverage list in the docs and keep it in sync with the register map.
+- Demo home pages should be seeded as real Elementor documents (`_elementor_data` + `_elementor_edit_mode=builder` + `_elementor_template_type=wp-page`) composed of your own widgets — never as HTML blobs.
 
 ### 3.12 Demo importer
 
@@ -588,6 +597,16 @@ if ( get_option( 'theme_slug_demo_imported' ) ) { /* ask to reset */ }
 // 1. import content, 2. map menus, 3. set front page, 4. import widgets/options, 5. flush cache.
 update_option( 'theme_slug_demo_imported', time() );
 ```
+
+#### Multi-demo registry (marketplace default)
+
+A marketplace theme ships 4–6 demos, not one. Model each demo as a config entry in one registry class:
+
+- `slug, label, desc` — shown as a radio list on the demo admin page with an "apply" button (nonce + `manage_options`).
+- `palette` + `font` + `toggles` — written to the single settings option; the theme must consume these as CSS custom properties in inline `:root` CSS, otherwise per-demo palettes silently do nothing (verify the wiring, don't assume).
+- `products` — demo-only catalog entries, idempotent by slug.
+- `home` + `pages` — widget stacks (`[widget_type, settings]`) applied as Elementor documents; the demo home becomes `page_on_front`.
+- Applying a demo must be repeatable and must not delete user content; keep a `theme_slug_active_demo` option so the panel can badge the active demo.
 
 ### 3.13 Theme options
 
@@ -659,6 +678,8 @@ npx prettier --check "assets/**/*.{css,js,json}"
 - Browsers: Chrome, Firefox, Safari, Edge; iOS Safari, Android Chrome; 320px, 375px, 768px, 1024px, 1440px, 1920px.
 - RTL: entire site, mobile menu, forms, tables, icons, sliders, WooCommerce pages.
 - Keyboard-only and screen-reader pass on the main flows.
+- **Per-demo pass:** apply every demo variant, then load its home + one archive + one single: HTTP 200, page builder content renders, palette/font actually applied in output, zero entries in `debug.log`.
+- **Client-leftover sweep (rebranded codebases):** grep the final zip contents and filenames for the previous brand, trust-seal IDs (eNamad etc.), real phone numbers/addresses, and real people's names in demo content; replace with fictional personas or empty defaults.
 
 ### Performance
 
@@ -696,6 +717,7 @@ npx prettier --check "assets/**/*.{css,js,json}"
 - Include unminified sources if you ship minified assets (WordPress.org requirement).
 - One type of line ending. No trailing whitespace. No BOM.
 - Test the zip on a clean WordPress install: upload → activate → import demo → shop → checkout → RTL → mobile.
+- Keep two changelogs: the repo's internal one (rebrand history, client origins) and a **public one inside the zip** that never mentions previous brands, clients, or internal history.
 
 ### Versioning & updates
 

@@ -16,3 +16,14 @@ Built from:
 - Marketplace economics: lifetime sales, pricing, support burden, category supply/demand.
 
 Scope: classic, block, and hybrid themes; Elementor; WooCommerce; Persian/RTL; demo importer; packaging; QA; support.
+
+## 2026-12-11 — WP 6.8 CPT name limit vs long rebrand prefixes
+Discovered while rebranding a theme to prefix `amoozeshbaz_`: WordPress 6.8+ rejects `register_post_type()` names longer than 20 characters (`_doing_it_wrong` + WP_Error, silent failure in production). Long brand prefixes (e.g. `amoozeshbaz_certificate` = 23 chars) silently unregister CPTs. Rule: when choosing a rebrand prefix, keep **post type names ≤ 20 chars** — use a shortened CPT prefix (e.g. `amooz_`) while functions/meta/options may keep the full prefix; taxonomy limit is 32 chars. Add a length check to any scripted rename.
+
+## 2026-12-12 — Multi-demo registry, Elementor coverage rule, palette wiring, public changelog
+From shipping آموزش‌باز v1.0.0 (5 demos, 41 widgets, RastChin-ready):
+- Added §3.11 coverage rule: every shipped page section = its own widget with Content+Style tabs; demo homes seeded as real `_elementor_data` documents, not HTML blobs.
+- Added §3.12 "Multi-demo registry": per-demo palette/font/toggles/products/home-stack; admin radio picker; `active_demo` option; palettes must be consumed as CSS custom properties (an unwired palette silently does nothing — verify in rendered output).
+- Phase 4: per-demo render pass (200 + builder content + palette applied + empty debug.log) and client-leftover sweep (trust-seal IDs, phones, addresses, real names in demo content).
+- Phase 5: two changelogs — internal (repo) vs public (zip); public must never mention previous brands/clients.
+- Phase 2: docker-compose test stack recipe as wp-env fallback; www-data/root exec rules; high-port advice.
