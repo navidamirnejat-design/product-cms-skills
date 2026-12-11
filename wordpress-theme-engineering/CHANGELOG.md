@@ -30,3 +30,6 @@ From shipping آموزش‌باز v1.0.0 (5 demos, 41 widgets, RastChin-ready):
 
 ## 2026-12-12 — Design-skin system: demos as visual languages, not palettes
 Buyer feedback: "different demos" means different DESIGNS for different tastes (≥10), not palette swaps. Rule added to §3.12: each demo ships a `skin` (body class + skins.css) that redefines the visual language — border/shadow/radius tokens, surface colors, dark/glass/editorial treatments — plus its own font preset and home composition. Wire skins through `--border`/`--shadow` CSS vars so one file restyles ~90 component rules; adapt logos on dark skins via `filter: brightness(0) invert(1)`. Ship ≥10 demos for an Iranian marketplace launch and give each a distinct font from the bundled families.
+
+## 2026-12-12 — Per-demo font distinctness
+Buyer feedback round 2: demos must differ in TYPEFACE too, not only skin/palette. Rule: assign each demo a unique font preset from the bundled families (incl. NoEn/FaNum/light variants) and verify the rendered `data-font` token differs per demo in QA. Ship extra weights (light/NoEn) so 10 demos can stay distinct without repeating a family weight.
