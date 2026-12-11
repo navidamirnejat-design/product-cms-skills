@@ -27,3 +27,6 @@ From shipping آموزش‌باز v1.0.0 (5 demos, 41 widgets, RastChin-ready):
 - Phase 4: per-demo render pass (200 + builder content + palette applied + empty debug.log) and client-leftover sweep (trust-seal IDs, phones, addresses, real names in demo content).
 - Phase 5: two changelogs — internal (repo) vs public (zip); public must never mention previous brands/clients.
 - Phase 2: docker-compose test stack recipe as wp-env fallback; www-data/root exec rules; high-port advice.
+
+## 2026-12-12 — Design-skin system: demos as visual languages, not palettes
+Buyer feedback: "different demos" means different DESIGNS for different tastes (≥10), not palette swaps. Rule added to §3.12: each demo ships a `skin` (body class + skins.css) that redefines the visual language — border/shadow/radius tokens, surface colors, dark/glass/editorial treatments — plus its own font preset and home composition. Wire skins through `--border`/`--shadow` CSS vars so one file restyles ~90 component rules; adapt logos on dark skins via `filter: brightness(0) invert(1)`. Ship ≥10 demos for an Iranian marketplace launch and give each a distinct font from the bundled families.
