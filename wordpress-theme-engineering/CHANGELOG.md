@@ -33,3 +33,6 @@ Buyer feedback: "different demos" means different DESIGNS for different tastes (
 
 ## 2026-12-12 — Per-demo font distinctness
 Buyer feedback round 2: demos must differ in TYPEFACE too, not only skin/palette. Rule: assign each demo a unique font preset from the bundled families (incl. NoEn/FaNum/light variants) and verify the rendered `data-font` token differs per demo in QA. Ship extra weights (light/NoEn) so 10 demos can stay distinct without repeating a family weight.
+
+## 2026-12-12 — Few faithful demos beat many shallow ones; inspect benchmarks in a real browser
+Third buyer correction: 10 token-different skins still read as "same style". Final rule: ship a SMALL number of demos (here 3), each a faithful Persian localization of one named benchmark (original design + QuikLearn TF#47739587 + Educate TF#49606280), reproducing that product's header/hero/card/button signatures, not just tokens. Method: ThemeForest previews 403 server-side fetches — open the full_screen_preview in the user's real browser (browse MCP), read the iframe src, screenshot top/mid/bottom and pull computed colors/fonts. Display-only faces (Colak: single weight 900, ascent 2200/descent -1200) must be paired with a readable body family and get line-height compensation in the preset CSS.
