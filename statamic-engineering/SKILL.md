@@ -1,5 +1,5 @@
 ---
-name: Statamic Engineering
+name: statamic-engineering
 description: "Build, secure, deploy, and sell sites and addons on Statamic (Laravel + flat-file CMS). Use when asked to build a Statamic site, collection/blueprint, Antlers template, addon, starter kit, multisite setup, headless API, or to review one for security, performance, Pro-license gating, static caching, Persian/RTL, or marketplace packaging. Also use when comparing Statamic with October CMS, Craft, WordPress, or a custom Laravel app. Persian triggers: «استاتیک سی‌ام‌اس»، «سایت با Statamic»، «آنترلر»، «بلوپرینت استاتیک»، «افزونه استاتیک»، «امنیت استاتیک»، «استاتیک مولتی‌سایت»."
 ---
 

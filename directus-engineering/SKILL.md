@@ -1,5 +1,5 @@
 ---
-name: Directus Engineering
+name: directus-engineering
 description: "Build, secure, deploy, and extend data backends and admin apps with Directus. Use when asked to set up Directus, model collections/fields/relations, design roles and policies, build Flows, write extensions, expose REST/GraphQL, connect an existing SQL database, or review one for security, public-role exposure, performance, deployment, BSL licensing, or Persian/RTL. Also use when comparing Directus with Payload, Strapi, WordPress, or a custom admin panel. Persian triggers: «دایرکتوس»، «Directus»، «پنل ادمین دیتابیس»، «مدل داده دایرکتوس»، «دسترسی‌ها در دایرکتوس»، «امنیت دایرکتوس»."
 ---
 

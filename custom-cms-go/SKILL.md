@@ -1,5 +1,5 @@
 ---
-name: Custom CMS — Go
+name: custom-cms-go
 description: "Build, audit, and ship bespoke CMS/content applications in Go. Use when asked to build a custom CMS, admin panel, API, internal tool, or content service in Go with net/http, chi, Echo, templ, HTMX, sqlc, pgx, or S3; or to review one for auth, CSRF, uploads, SQL safety, performance, deployment, or RTL/i18n. Persian triggers: «سی‌ام‌اس اختصاصی گو»، «پنل ادمین Go»، «بک‌اند گولنگ»، «سیستم مدیریت محتوا با Go»، «امنیت API گو»."
 ---
 

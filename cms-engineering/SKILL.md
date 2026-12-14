@@ -1,5 +1,5 @@
 ---
-name: CMS Engineering
+name: cms-engineering
 description: "Choose, build, secure, deploy, and productize self-hosted CMS and content applications. Use when asked to pick a CMS, compare October CMS / Statamic / Craft / Wagtail / Payload / Directus / EmDash / Winter / WordPress, plan a content model, audit a CMS for security or performance, migrate a site, build a Persian/RTL CMS site, or turn a CMS build into a sellable theme/plugin/script. Persian triggers: «چه سی‌ام‌اسی انتخاب کنم»، «مقایسه سی‌ام‌اس»، «سی‌ام‌اس امن»، «سی‌ام‌اس فارسی»، «مدل محتوا»، «مهاجرت سایت»، «سایت راست‌چین»، «امنیت سی‌ام‌اس»."
 ---
 

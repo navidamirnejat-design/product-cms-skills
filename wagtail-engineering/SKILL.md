@@ -1,5 +1,5 @@
 ---
-name: Wagtail Engineering
+name: wagtail-engineering
 description: "Build, secure, deploy, and extend sites and editorial products on Wagtail (Python/Django). Use when asked to build a Wagtail site, page model, StreamField block, snippet, workflow, API, multi-site setup, or to review one for security, permissions, performance, accessibility, Persian/RTL, or marketplace packaging. Also use when comparing Wagtail with Django admin, Craft, Statamic, WordPress, or a custom CMS. Persian triggers: «واگتال»، «سایت با Wagtail»، «جنگو سی‌ام‌اس»، «مدل صفحه واگتال»، «استریم‌فیلد»، «امنیت واگتال»، «واگتال فارسی»."
 ---
 

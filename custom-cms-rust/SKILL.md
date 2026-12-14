@@ -1,5 +1,5 @@
 ---
-name: Custom CMS — Rust
+name: custom-cms-rust
 description: "Build, audit, and ship bespoke CMS/content applications in Rust. Use when asked to build a custom CMS, admin panel, API, or content service in Rust with Axum, Actix, Askama, Maud, Leptos, sqlx, Diesel, or SeaORM; or to review one for auth, CSRF, uploads, SQL safety, performance, deployment, or i18n/RTL. Persian triggers: «سی‌ام‌اس اختصاصی راست»، «پنل ادمین Rust»، «بک‌اند راست»، «سیستم مدیریت محتوا با Rust»، «امنیت API راست»."
 ---
 

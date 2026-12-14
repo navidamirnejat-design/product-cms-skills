@@ -1,5 +1,5 @@
 ---
-name: Winter CMS Engineering
+name: winter-cms-engineering
 description: "Build, audit, and maintain sites and plugins on Winter CMS (MIT fork of October CMS). Use when asked to build a Winter CMS site, theme, plugin, component, backend controller, or to migrate October plugins to Winter, compare Winter with October/Statamic/Craft, or review one for security, Laravel 9 EOL risk, performance, licensing, Persian/RTL, or client handoff. Persian triggers: «وینتر سی‌ام‌اس»، «Winter CMS»، «فورک اکتبر»، «سایت رایگان اکتبر»، «پلاگین وینتر»، «امنیت وینتر»."
 ---
 

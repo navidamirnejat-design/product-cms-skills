@@ -1,19 +1,19 @@
 #!/usr/bin/env sh
-# Install the Product & CMS Engineering skills into an OpenCode skills directory.
+# Install the Product & CMS Engineering skills into an agent skills directory.
 #
 # Usage:
 #   ./install.sh copy            # copy folders (default)
 #   ./install.sh link            # symlink folders (live edits)
 #   ./install.sh copy --force    # replace existing folders
-#   OPENCODE_SKILLS_DIR=/path ./install.sh copy
+#   AGENT_SKILLS_DIR=/path ./install.sh copy
 #
-# The default target is ~/.config/opencode/skills.
+# The default target is ~/.agents/skills.
 
 set -eu
 
 MODE="${1:-copy}"
 FORCE="${2:-}"
-TARGET="${OPENCODE_SKILLS_DIR:-$HOME/.config/opencode/skills}"
+TARGET="${AGENT_SKILLS_DIR:-$HOME/.agents/skills}"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 
 if [ "$MODE" != "copy" ] && [ "$MODE" != "link" ]; then
@@ -87,4 +87,4 @@ echo
 echo "Installed: $installed   Skipped: $skipped"
 echo "Target:    $TARGET"
 echo
-echo "Start a new OpenCode session so the skill descriptions are discovered."
+echo "Start a new agent session so the skill descriptions are discovered."

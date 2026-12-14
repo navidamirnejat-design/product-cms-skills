@@ -1,5 +1,5 @@
 ---
-name: Marketplace Script Engineering
+name: marketplace-script-engineering
 description: "Build, audit, package, and sell standalone web scripts and SaaS applications for marketplaces like RastChin/rtl-theme and Zhaket. Use when asked to create or improve a script, PHP/Laravel script, Node/Next script, shop script, CRM, LMS, classifieds, social media panel, license manager, school/HR/restaurant script, installer, admin panel, licensing/update server, or to review one for security, multi-tenancy, payments, SMS, deployment, documentation, or marketplace acceptance. Also use for Persian requests like «اسکریپت بساز»، «اسکریپت فروشگاهی»، «اسکریپت لاراول»، «اسکریپت مدیریت لایسنس»، «اسکریپت راستچین»، «ساختار اصولی اسکریپت»، «امنیت اسکریپت»."
 ---
 

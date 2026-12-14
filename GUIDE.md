@@ -1,12 +1,12 @@
 # Guide — Product & CMS Engineering Skills
 
-This is the operating manual for the pack. It explains what each skill is for, how OpenCode finds and loads it, how to choose the right one, how to install/update it, and how to add a new one without lowering the quality bar.
+This is the operating manual for the pack. It explains what each skill is for, how an agent finds and loads it, how to choose the right one, how to install/update it, and how to add a new one without lowering the quality bar.
 
 ---
 
 ## 1. What this pack is
 
-A private library of **20 skills**:
+A public library of **20 skills**:
 
 - **4 product skills** — WordPress themes, WordPress plugins, static HTML templates, standalone marketplace scripts.
 - **9 CMS skills** — a router (`cms-engineering`) plus October, Statamic, Craft, Wagtail, Payload, Directus, EmDash, and Winter.
@@ -16,9 +16,9 @@ A skill is not documentation. It is an **operating procedure**: when to use it, 
 
 ---
 
-## 2. How OpenCode discovers skills
+## 2. How agents discover skills
 
-OpenCode scans the skills directory (default `~/.config/opencode/skills`), reads each `SKILL.md` frontmatter, and exposes the `name` + `description`. The description is the trigger surface: it should contain the English and Persian phrases a user would actually say.
+Agents scan their skills directories (for example `~/.agents/skills`, `~/.claude/skills`, or a project-level `.agents/skills`), read each `SKILL.md` frontmatter, and expose the `name` + `description`. The description is the trigger surface: it should contain the English and Persian phrases a user would actually say.
 
 Rules:
 
@@ -26,7 +26,7 @@ Rules:
 - `SKILL.md` must start with YAML frontmatter:
   ```yaml
   ---
-  name: Human Readable Name
+  name: skill-id
   description: "One paragraph with English + Persian triggers."
   ---
   ```
@@ -187,15 +187,15 @@ Rules:
 ### Copy (recommended for stable use)
 
 ```bash
-git clone git@github.com:navidamirnejat-design/opencode-product-skills.git
-cd opencode-product-skills
+git clone https://github.com/navidamirnejat-design/product-cms-skills.git
+cd product-cms-skills
 ./install.sh copy
 ```
 
-Default target: `~/.config/opencode/skills`. Override:
+Default target: `~/.agents/skills`. Override:
 
 ```bash
-OPENCODE_SKILLS_DIR=/path/to/skills ./install.sh copy
+AGENT_SKILLS_DIR=/path/to/skills ./install.sh copy
 ```
 
 ### Symlink (recommended while editing)
@@ -209,17 +209,17 @@ This links each skill folder into the target, so edits in the repo are live. Do 
 ### Manual
 
 ```bash
-cp -R cms-engineering ~/.config/opencode/skills/
-cp -R craft-cms-engineering ~/.config/opencode/skills/
+cp -R cms-engineering ~/.agents/skills/
+cp -R craft-cms-engineering ~/.agents/skills/
 # ...
 ```
 
-Start a new OpenCode session after installing.
+Start a new agent session after installing.
 
 ### Verify
 
 ```bash
-ls ~/.config/opencode/skills | sort
+ls ~/.agents/skills | sort
 ```
 
 You should see the 20 skill folders. If a skill is not discoverable, check:
@@ -262,7 +262,7 @@ use custom-cms-python-django
 3. If the change is a release gate, update the "Definition of done" checklist.
 4. Run the QA checklist below.
 5. Commit and push.
-6. Start a new OpenCode session.
+6. Start a new agent session.
 
 ### QA checklist for a skill change
 
@@ -315,7 +315,7 @@ Keep it 250–450 lines. A skill that repeats the framework docs is too long; a 
 
 ## 10. Privacy and repository rules
 
-- The repo is private. Do not commit customer data, API keys, licensed assets, or client credentials.
+- The repo is public; the skills are generic. Do not commit customer data, API keys, licensed assets, or client credentials.
 - Use placeholders in examples: `example.com`, `<redacted>`, `sk_test_...`.
 - Skills are generic. Project-specific decisions belong in the project repo.
 - If a skill needs a real case study, anonymize it and remove identifiers.
@@ -338,12 +338,12 @@ Keep it 250–450 lines. A skill that repeats the framework docs is too long; a 
 ## 12. شروع سریع (فارسی)
 
 ```bash
-git clone git@github.com:navidamirnejat-design/opencode-product-skills.git
-cd opencode-product-skills
+git clone https://github.com/navidamirnejat-design/product-cms-skills.git
+cd product-cms-skills
 ./install.sh copy
 ```
 
-بعد یک نشست جدید OpenCode باز کن. سپس کافی است طبیعی بپرسی:
+بعد یک نشست جدید ایجنت باز کن. سپس کافی است طبیعی بپرسی:
 
 - «چه سی‌ام‌اسی برای این پروژه مناسب است؟»
 - «با October CMS سایت بساز و امنیتش را بررسی کن»

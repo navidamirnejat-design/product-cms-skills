@@ -1,5 +1,5 @@
 ---
-name: WordPress Plugin Engineering
+name: wordpress-plugin-engineering
 description: "Build, audit, package, and sell production WordPress plugins and WooCommerce extensions with AI. Use when asked to create or improve a WordPress plugin, WooCommerce extension, payment gateway, SMS/OTP plugin, invoice plugin, SEO/speed plugin, AI content plugin, user panel, wallet, booking plugin, or to review one for security, activation/deactivation/uninstall, database migrations, Settings API, REST/AJAX, cron, HPOS compatibility, Plugin Check, PHPCS, licensing, or marketplace acceptance on RastChin/Zhaket/WordPress.org. Also use for Persian requests like «افزونه وردپرس بساز»، «افزونه ووکامرس»، «افزونه پیامکی»، «افزونه درگاه پرداخت»، «افزونه فاکتور»، «افزونه راستچین»، «ساختار اصولی افزونه وردپرس»، «امنیت افزونه»."
 ---
 

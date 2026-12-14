@@ -1,5 +1,5 @@
 ---
-name: Custom CMS — Rails, Phoenix, Spring
+name: custom-cms-other-stacks
 description: "Build, audit, and ship bespoke CMS/content applications in Ruby on Rails, Elixir/Phoenix, or Java/Kotlin Spring Boot. Use when asked to build a custom CMS, admin panel, content API, or editorial app in Rails, Phoenix/LiveView, or Spring Boot; to choose between those stacks and Laravel, Next.js, Django, Go, Rust, or .NET; or to review one for auth, authorization, uploads, background jobs, performance, deployment, i18n/RTL, or marketplace packaging. Persian triggers: «سی‌ام‌اس اختصاصی روبی»، «ریلز»، «فونیکس»، «الیکسیر»، «جاوا»، «اسپرینگ بوت»، «پنل ادمین Spring»، «سیستم مدیریت محتوا با Rails»."
 ---
 

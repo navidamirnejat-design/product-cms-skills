@@ -1,5 +1,5 @@
 ---
-name: Custom CMS — PHP / Laravel
+name: custom-cms-php-laravel
 description: "Build, audit, and ship bespoke CMS/content applications in PHP with Laravel and Filament. Use when asked to build a custom CMS, admin panel, internal tool, content app, client portal, or a Laravel/Filament back office; to choose between Laravel, October CMS, Statamic, Craft, and WordPress; or to review a custom CMS for security, multi-tenancy, performance, deployment, or marketplace packaging. Persian triggers: «سی‌ام‌اس اختصاصی»، «پنل ادمین لاراول»، «سیستم مدیریت محتوا با لاراول»، «فیلمنت»، «پنل مدیریت اختصاصی»، «امنیت پنل ادمین»."
 ---
 

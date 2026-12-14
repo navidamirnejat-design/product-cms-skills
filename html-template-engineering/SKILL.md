@@ -1,5 +1,5 @@
 ---
-name: HTML Template Engineering
+name: html-template-engineering
 description: "Build, audit, package, and sell production HTML templates and landing pages. Use when asked to create or improve a static HTML template, multi-page template, admin dashboard template, landing page, coming-soon page, RTL/Persian HTML template, Bootstrap/Tailwind template, or to review one for semantics, accessibility, Core Web Vitals, responsive design, SEO, or marketplace acceptance on RastChin/Zhaket/ThemeForest. Also use for Persian requests like «قالب HTML بساز»، «قالب اچ تی ام ال»، «لندینگ پیج»، «قالب داشبورد مدیریتی»، «قالب راستچین HTML»، «بهینه سازی قالب HTML»."
 ---
 

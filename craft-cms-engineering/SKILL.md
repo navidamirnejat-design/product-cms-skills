@@ -1,5 +1,5 @@
 ---
-name: Craft CMS Engineering
+name: craft-cms-engineering
 description: "Build, secure, deploy, and sell sites and plugins on Craft CMS (PHP/Yii2 + Twig). Use when asked to build a Craft site, section/entry type, Matrix field, Twig template, plugin/module, GraphQL API, multi-site setup, or to review one for security, Project Config, eager-loading, performance, licensing, Persian/RTL, or marketplace packaging. Also use when comparing Craft with Statamic, October CMS, WordPress, or a custom Laravel app. Persian triggers: «کرافت سی‌ام‌اس»، «سایت با Craft»، «پلاگین کرافت»، «پروژه‌کانفیگ کرافت»، «امنیت کرافت»، «کرافت مولتی‌سایت»."
 ---
 

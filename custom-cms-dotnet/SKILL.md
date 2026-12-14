@@ -1,5 +1,5 @@
 ---
-name: Custom CMS — .NET / C#
+name: custom-cms-dotnet
 description: "Build, audit, and ship bespoke CMS/content applications in C# with ASP.NET Core, EF Core, Blazor, Orchard Core, or Umbraco. Use when asked to build a custom CMS, admin panel, internal app, or .NET back office; to extend Orchard Core/Umbraco; or to review one for Identity/2FA, authorization, uploads, performance, deployment, or i18n/RTL. Persian triggers: «سی‌ام‌اس اختصاصی دات‌نت»، «پنل ادمین C#»، «اورچارد کور»، «آمبراکو»، «سیستم مدیریت محتوا با دات‌نت»، «امنیت پنل ASP.NET»."
 ---
 

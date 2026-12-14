@@ -1,5 +1,5 @@
 ---
-name: Custom CMS — Python / Django
+name: custom-cms-python-django
 description: "Build, audit, and ship bespoke CMS/content applications in Python with Django and Wagtail. Use when asked to build a custom CMS, admin panel, editorial tool, internal app, or a Django/Wagtail back office; to extend Wagtail with custom page models and StreamField blocks; or to review a Django CMS for security, permissions, performance, deployment, or i18n/RTL. Persian triggers: «سی‌ام‌اس اختصاصی پایتون»، «پنل ادمین جنگو»، «واگتال»، «سیستم مدیریت محتوا با جنگو»، «امنیت پنل جنگو»."
 ---
 

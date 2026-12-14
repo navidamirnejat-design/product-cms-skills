@@ -1,5 +1,5 @@
 ---
-name: October CMS Engineering
+name: october-cms-engineering
 description: "Build, secure, deploy, and sell sites and products on October CMS (Laravel + Twig). Use when asked to build an October CMS site, plugin, theme, component, Tailor blueprint, backend controller, multisite setup, or to review one for security, performance, licensing, PHP/Laravel fit, Persian/RTL, or marketplace packaging. Also use when comparing October CMS with Statamic, Craft, Winter CMS, or WordPress. Persian triggers: «اکتبر سی‌ام‌اس»، «سایت با October»، «پلاگین اکتبر»، «قالب اکتبر»، «تیلور»، «مولتی‌سایت اکتبر»، «امنیت اکتبر»."
 ---
 

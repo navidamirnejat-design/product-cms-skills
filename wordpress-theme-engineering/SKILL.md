@@ -1,5 +1,5 @@
 ---
-name: WordPress Theme Engineering
+name: wordpress-theme-engineering
 description: "Build, audit, package, and sell production WordPress themes with AI. Use when asked to create or improve a WordPress theme, classic theme, block theme, hybrid theme, Elementor theme, WooCommerce theme, RTL/Persian theme, demo importer, theme options, theme marketplace product for RastChin/Zhaket/rtl-theme, or to review a theme for security, performance, accessibility, WordPress Coding Standards, Theme Check, WooCommerce HPOS, or WordPress.org submission. Also use for Persian requests like «قالب وردپرس بساز»، «قالب رو بهینه کن»، «قالب فروشگاهی»، «قالب راستچین»، «برای راست چین قالب بساز»، «ساختار اصولی قالب وردپرس»، «امنیت قالب»، «سرعت قالب»."
 ---
 

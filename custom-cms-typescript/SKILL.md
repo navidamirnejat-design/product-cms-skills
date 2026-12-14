@@ -1,5 +1,5 @@
 ---
-name: Custom CMS — TypeScript / Node
+name: custom-cms-typescript
 description: "Build, audit, and ship bespoke CMS/content applications in TypeScript with Next.js, Payload, NestJS, or Fastify. Use when asked to build a custom CMS, admin panel, headless backend, SaaS content app, or a TypeScript back office; to choose between Payload, Directus, Strapi, and a fully custom Next.js app; or to review one for access control, multi-tenancy, uploads, performance, deployment, or marketplace packaging. Persian triggers: «سی‌ام‌اس اختصاصی تایپ‌اسکریپت»، «پنل ادمین Next.js»، «بک‌اند headless»، «سیستم مدیریت محتوا با نود»، «امنیت پنل Next.js»."
 ---
 

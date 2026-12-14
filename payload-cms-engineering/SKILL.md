@@ -1,5 +1,5 @@
 ---
-name: Payload CMS Engineering
+name: payload-cms-engineering
 description: "Build, secure, deploy, and sell content backends and apps with Payload CMS (TypeScript/Next.js). Use when asked to build a Payload collection, global, field, access-control rule, auth flow, versions/drafts setup, localization, plugin, hook, REST/GraphQL API, admin UI, or to review one for security, multi-tenancy, uploads, performance, deployment, or marketplace packaging. Also use when comparing Payload with Directus, Strapi, WordPress, or a custom Next.js app. Persian triggers: «پی‌لود سی‌ام‌اس»، «Payload»، «بک‌اند headless»، «سی‌ام‌اس تایپ‌اسکریپت»، «امنیت Payload»، «اکسس کنترل Payload»."
 ---
 

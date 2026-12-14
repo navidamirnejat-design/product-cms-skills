@@ -1,5 +1,5 @@
 ---
-name: EmDash Engineering
+name: emdash-engineering
 description: "Build, secure, deploy, and extend sites, themes, and plugins on EmDash (Astro/TypeScript CMS). Use when asked to build an EmDash site, collection, Portable Text editor, theme, sandboxed plugin, native plugin, MCP integration, Cloudflare/Node deployment, or to review one for plugin sandboxing, capabilities, uploads, performance, i18n/RTL, or marketplace packaging. Also use when comparing EmDash with WordPress, Payload, Directus, or a static Astro site. Persian triggers: «ام‌دش»، «EmDash»، «سی‌ام‌اس آسترو»، «پلاگین EmDash»، «سندباکس پلاگین»، «امنیت EmDash»، «قالب EmDash»."
 ---
 
